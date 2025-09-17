@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel Script -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/jsx">
+</head>
+<body>
+    import { useState } from "react";
+
+export default function GenericForm() {
+  // 1. Estados
+  const [formData, setFormData] = useState(""); // valor del input
+  const [error, setError] = useState(null);     // errores
+  const [status, setStatus] = useState("typing"); // typing | submitting | success
+
+  // 2. Si ya fue exitoso
+  if (status === "success") {
+    return <h1>✅ Formulario enviado con éxito</h1>;
+  }
+
+  // 3. Manejador de envío
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus("submitting");
+    setError(null);
+
+    try {
+      await fakeRequest(formData); // simulamos un request
+      setStatus("success");
+    } catch (err) {
+      setStatus("typing");
+      setError(err);
+    }
+  }
+
+  // 4. Manejador de cambios
+  function handleChange(e) {
+    setFormData(e.target.value);
+  }
+
+  // 5. Render principal
+  return (
+    <form onSubmit={handleSubmit}>
+      <h2>Formulario genérico</h2>
+
+      <input
+        type="text"
+        value={formData}
+        onChange={handleChange}
+        disabled={status === "submitting"}
+        placeholder="Escribí algo..."
+      />
+
+      <button
+        type="submit"
+        disabled={formData.length === 0 || status === "submitting"}
+      >
+        {status === "submitting" ? "Enviando..." : "Enviar"}
+      </button>
+
+      {error && <p style={{ color: "red" }}>{error.message}</p>}
+    </form>
+  );
+}
+
+// 6. Simulación de request
+function fakeRequest(data) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (data.toLowerCase() === "ok") {
+        resolve();
+      } else {
+        reject(new Error("❌ Algo salió mal, probá otra vez."));
+      }
+    }, 1500);
+  });
+}
+
+</body>
+</html>
